@@ -1,0 +1,86 @@
+{
+  "info": {
+    "name": "oauth-project (signup/login/google)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Signup",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/auth/signup", "host": ["{{baseUrl}}"], "path": ["auth", "signup"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Password@123\",\n  \"name\": \"Test User\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Signup returns accessToken', function () {",
+              "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+              "  if (pm.response.code === 201 || pm.response.code === 200) {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('accessToken');",
+              "    pm.collectionVariables.set('accessToken', json.accessToken);",
+              "  }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Password@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login returns accessToken', function () {",
+              "  pm.expect(pm.response.code).to.equal(200);",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.have.property('accessToken');",
+              "  pm.collectionVariables.set('accessToken', json.accessToken);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Me (protected)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+      }
+    },
+    {
+      "name": "Google OAuth - Start (browser redirect)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/auth/google/login", "host": ["{{baseUrl}}"], "path": ["auth", "google", "login"] }
+      }
+    }
+  ]
+}
+
